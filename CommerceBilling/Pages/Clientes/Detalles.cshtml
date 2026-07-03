@@ -1,0 +1,68 @@
+@page "{id:int}"
+@model CommerceBilling.Pages.Clientes.DetallesModel
+
+@{
+    ViewData["Title"] = "Detalle del Cliente";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Clientes</div>
+        <h1>Detalle del Cliente</h1>
+        <p class="ib-subtitle">Información completa del cliente registrado.</p>
+    </div>
+    <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+@if (Model.Cliente == null)
+{
+    <div class="ib-card">
+        <div class="ib-empty-state">
+            <div class="ib-empty-icon">&#9888;</div>
+            <h5 class="ib-heading">Cliente no encontrado</h5>
+            <a asp-page="/Clientes/Index" class="btn btn-ib-primary mt-2">Volver al listado</a>
+        </div>
+    </div>
+}
+else
+{
+    var cliente = Model.Cliente;
+    var badgeClass = cliente.Estado.ToLower() switch
+    {
+        "activo" => "ib-badge--success",
+        "inactivo" => "ib-badge--neutral",
+        _ => "ib-badge--neutral"
+    };
+
+    <div class="ib-card" style="max-width: 720px;">
+        <div class="ib-card-header d-flex justify-content-between align-items-center">
+            <span>@cliente.NombreRazonSocial</span>
+            <span class="ib-badge @badgeClass">@cliente.Estado</span>
+        </div>
+        <div class="ib-card-body">
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <div class="ib-text-eyebrow">NIT</div>
+                    <div>@cliente.Nit</div>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <div class="ib-text-eyebrow">Correo electrónico</div>
+                    <div>@cliente.CorreoElectronico</div>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <div class="ib-text-eyebrow">Teléfono</div>
+                    <div>@cliente.Telefono</div>
+                </div>
+                <div class="col-sm-12 mb-3">
+                    <div class="ib-text-eyebrow">Dirección</div>
+                    <div>@cliente.Direccion</div>
+                </div>
+            </div>
+
+            <div class="ib-divider"></div>
+
+            <a asp-page="/Clientes/Editar" asp-route-id="@cliente.Id" class="btn btn-ib-outline">Editar</a>
+            <a asp-page="/Clientes/Eliminar" asp-route-id="@cliente.Id" class="btn btn-ib-danger">Eliminar</a>
+        </div>
+    </div>
+}

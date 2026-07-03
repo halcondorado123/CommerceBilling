@@ -1,0 +1,75 @@
+@page
+@model CommerceBilling.Pages.Clientes.CrearModel
+
+@{
+    ViewData["Title"] = "Crear Cliente";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Clientes</div>
+        <h1>Crear Cliente</h1>
+        <p class="ib-subtitle">Registra la información del nuevo cliente.</p>
+    </div>
+    <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+<div class="ib-card" style="max-width: 640px;">
+    <div class="ib-card-body">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.NombreRazonSocial" class="ib-form-label"></label>
+                <input asp-for="Cliente.NombreRazonSocial" class="form-control" />
+                <span asp-validation-for="Cliente.NombreRazonSocial" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.Nit" class="ib-form-label"></label>
+                <input asp-for="Cliente.Nit"
+                       class="form-control"
+                       maxlength="10"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+                <span asp-validation-for="Cliente.Nit" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.CorreoElectronico" class="ib-form-label"></label>
+
+                <input asp-for="Cliente.CorreoElectronico"
+                       type="email"
+                       class="form-control"
+                       maxlength="150"
+                       pattern="^[^@@ ]+@@[^@@ ]+\.[^@@ ]+$"
+                       title="Ingrese un correo válido. Ej: usuario@correo.com" />
+                <span asp-validation-for="Cliente.CorreoElectronico"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.Direccion" class="ib-form-label"></label>
+                <input asp-for="Cliente.Direccion" class="form-control" />
+                <span asp-validation-for="Cliente.Direccion" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Cliente.Telefono" class="ib-form-label"></label>
+                <input asp-for="Cliente.Telefono"
+                       class="form-control"
+                       maxlength="10"
+                       pattern="^\d{10}$"
+                       inputmode="numeric"
+                       title="Ingrese un número de teléfono de 10 dígitos." />
+                <span asp-validation-for="Cliente.Telefono" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-ib-primary">Guardar</button>
+            <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

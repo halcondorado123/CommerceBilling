@@ -1,0 +1,101 @@
+@page
+@model CommerceBilling.Pages.Clientes.IndexModel
+
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Clientes</div>
+        <h1>Listado de Clientes</h1>
+        <p class="ib-subtitle">Administra la información de tus clientes registrados.</p>
+    </div>
+    <a asp-page="/Clientes/Crear" class="btn btn-ib-primary">+ Nuevo Cliente</a>
+</div>
+
+<div class="ib-card mb-3">
+    <div class="ib-card-body">
+        <form method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="ib-form-label">Buscar por NIT</label>
+                    <input asp-for="Nit" class="form-control" placeholder="Ej. 900000002" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-ib-primary w-100">Buscar</button>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Nit))
+                {
+                    <div class="col-md-2">
+                        <a asp-page="/Clientes/Index" class="btn btn-ib-ghost w-100">Limpiar</a>
+                    </div>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Clientes.Any())
+{
+    <div class="ib-card">
+        <div class="ib-empty-state">
+            <div class="ib-empty-icon">&#128100;</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Nit))
+            {
+                <h5 class="ib-heading">No se encontraron clientes con NIT "@Model.Nit"</h5>
+                <p class="mb-3">Verifica el NIT ingresado o limpia la búsqueda para ver todos los clientes.</p>
+            }
+            else
+            {
+                <h5 class="ib-heading">Aún no hay clientes registrados</h5>
+                <p class="mb-3">Registra tu primer cliente para empezar a facturar.</p>
+                <a asp-page="/Clientes/Crear" class="btn btn-ib-primary">Crear Cliente</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="ib-table-wrap">
+        <table class="table ib-table mb-0">
+            <thead>
+                <tr>
+                    <th>Nombre / Razón Social</th>
+                    <th>NIT</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cliente in Model.Clientes)
+                {
+                    <tr>
+                        <td>@cliente.NombreRazonSocial</td>
+                        <td>@cliente.Nit</td>
+                        <td>@cliente.CorreoElectronico</td>
+                        <td>@cliente.Telefono</td>
+                        <td>
+                            @{
+                                var badgeClass = cliente.Estado.ToLower() switch
+                                {
+                                    "activo" => "ib-badge--success",
+                                    "inactivo" => "ib-badge--neutral",
+                                    _ => "ib-badge--neutral"
+                                };
+                            }
+                            <span class="ib-badge @badgeClass">@cliente.Estado</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-page="/Clientes/Detalles" asp-route-id="@cliente.Id" class="btn btn-ib-outline btn-ib-sm">Ver</a>
+                            <a asp-page="/Clientes/Editar" asp-route-id="@cliente.Id" class="btn btn-ib-outline btn-ib-sm">Editar</a>
+                            <a asp-page="/Clientes/Eliminar" asp-route-id="@cliente.Id" class="btn btn-ib-danger btn-ib-sm">Eliminar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,64 @@
+@page "{id:int}"
+@model CommerceBilling.Pages.Clientes.EliminarModel
+
+@{
+    ViewData["Title"] = "Eliminar Cliente";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Clientes</div>
+        <h1>Eliminar Cliente</h1>
+        <p class="ib-subtitle">Esta acción no se puede deshacer.</p>
+    </div>
+    <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+@if (Model.Cliente == null)
+{
+    <div class="ib-card">
+        <div class="ib-empty-state">
+            <div class="ib-empty-icon">&#9888;</div>
+            <h5 class="ib-heading">Cliente no encontrado</h5>
+            <a asp-page="/Clientes/Index" class="btn btn-ib-primary mt-2">Volver al listado</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="ib-card" style="max-width: 640px;">
+        <div class="ib-card-header" style="background: var(--ib-danger-bg); color: var(--ib-danger);">
+            ¿Confirmas que deseas eliminar este cliente?
+        </div>
+        <div class="ib-card-body">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <div class="ib-text-eyebrow">Nombre / Razón Social</div>
+                    <div class="mb-2">@Model.Cliente.NombreRazonSocial</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="ib-text-eyebrow">NIT</div>
+                    <div class="mb-2">@Model.Cliente.Nit</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="ib-text-eyebrow">Correo</div>
+                    <div class="mb-2">@Model.Cliente.CorreoElectronico</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="ib-text-eyebrow">Teléfono</div>
+                    <div class="mb-2">@Model.Cliente.Telefono</div>
+                </div>
+            </div>
+
+            <div class="ib-divider"></div>
+
+            <form method="post">
+                <input type="hidden" asp-for="Cliente!.Id" />
+                <button type="submit" class="btn btn-ib-danger">Sí, eliminar definitivamente</button>
+                <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">Cancelar</a>
+            </form>
+        </div>
+    </div>
+}

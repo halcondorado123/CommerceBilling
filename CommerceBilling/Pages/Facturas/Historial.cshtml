@@ -1,0 +1,135 @@
+﻿@page
+@model CommerceBilling.Pages.Facturas.HistorialModel
+@using CommerceBilling.Domain.Enums
+
+@{
+    ViewData["Title"] = "Historial de Facturación";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Facturación</div>
+        <h1>Historial de Facturación</h1>
+        <p class="ib-subtitle">Consulta facturas por cliente, NIT y/o rango de fechas.</p>
+    </div>
+    <a asp-page="/Facturas/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+<div class="ib-card mb-3">
+    <div class="ib-card-body">
+        <form method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="ib-form-label">Cliente</label>
+                    <select asp-for="ClienteId" class="form-select">
+                        <option value="">-- Todos los clientes --</option>
+                        @foreach (var cliente in Model.Clientes)
+                        {
+                            <option value="@cliente.Id">@cliente.NombreRazonSocial (@cliente.Nit)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="ib-form-label">o NIT exacto</label>
+                    <input asp-for="Nit" class="form-control" placeholder="Ej. 900000002" />
+                </div>
+                <div class="col-md-2">
+                    <label class="ib-form-label">Desde</label>
+                    <input asp-for="FechaInicio" type="date" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label class="ib-form-label">Hasta</label>
+                    <input asp-for="FechaFin" type="date" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-ib-primary w-100">Buscar</button>
+                </div>
+            </div>
+            <div class="mt-2">
+                <small class="text-muted">Si ingresas un NIT, este tiene prioridad sobre la selección del cliente.</small>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.BusquedaRealizada)
+{
+    @if (Model.MensajeNit is not null)
+    {
+        <div class="ib-card">
+            <div class="ib-empty-state">
+                <div class="ib-empty-icon">&#128269;</div>
+                <h5 class="ib-heading">@Model.MensajeNit</h5>
+                <p class="mb-0">Verifica el NIT ingresado e intenta nuevamente.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ib-card">
+            <div class="ib-card-header">
+                Resultados (@Model.Resultados.Count @(Model.Resultados.Count == 1 ? "factura" : "facturas"))
+            </div>
+            <div class="ib-card-body p-0">
+                @if (!Model.Resultados.Any())
+                {
+                    <div class="ib-empty-state">
+                        <div class="ib-empty-icon">&#128203;</div>
+                        <h5 class="ib-heading">No se encontraron facturas</h5>
+                        <p class="mb-0">Ajusta los filtros e intenta nuevamente.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="ib-table-wrap">
+                        <table class="table ib-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Cliente</th>
+                                    <th>NIT</th>
+                                    <th>Fecha emisión</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var factura in Model.Resultados)
+                                {
+                                    <tr>
+                                        <td>@factura.Id</td>
+                                        <td>@factura.Cliente?.NombreRazonSocial</td>
+                                        <td>@factura.Cliente?.Nit</td>
+                                        <td>@factura.FechaEmision.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>
+                                            @if (factura.Estado == BillStatus.Activa)
+                                            {
+                                                <span class="badge bg-success">Activa</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">Anulada</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">@factura.TotalGeneral.ToString("C2")</td>
+                                        <td class="text-end">
+                                            <a asp-page="/Facturas/Detalles" asp-route-id="@factura.Id" class="btn btn-ib-outline btn-ib-sm">Ver</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="ib-card-body border-top">
+                        <div class="d-flex justify-content-end">
+                            <strong>Total del periodo consultado (solo activas):&nbsp;</strong>
+                            <span>@Model.Resultados.Where(f => f.Estado == BillStatus.Activa).Sum(f => f.TotalGeneral).ToString("C2")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}

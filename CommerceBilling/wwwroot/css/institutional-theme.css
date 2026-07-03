@@ -1,0 +1,436 @@
+/* =========================================================
+   CommerceBilling — Tema Institucional Azul
+   Sistema de tokens + componentes sobre Bootstrap 5
+   ========================================================= */
+
+:root {
+  /* --- Paleta institucional --- */
+  --ib-primary-900: #0A2E4D;   /* azul marino profundo - headers, sidebar */
+  --ib-primary-800: #0E3A5F;
+  --ib-primary-700: #134A75;   /* azul institucional principal */
+  --ib-primary-600: #1A5C8F;
+  --ib-primary-500: #2575A8;   /* acento de marca, links, focos */
+  --ib-primary-100: #E4EEF6;   /* fondos suaves, hover de filas */
+  --ib-primary-50:  #F4F8FB;   /* fondo general de la app */
+
+  --ib-accent-gold: #B68B2E;   /* detalle institucional, no abusar */
+
+  --ib-success: #1E7B4D;
+  --ib-success-bg: #E5F3EC;
+  --ib-warning: #B7791F;
+  --ib-warning-bg: #FBF1DF;
+  --ib-danger: #A93226;
+  --ib-danger-bg: #FBEAE8;
+  --ib-info: #2575A8;
+  --ib-info-bg: #E4EEF6;
+  --ib-neutral: #5A6B7B;
+  --ib-neutral-bg: #EEF1F4;
+
+  --ib-text: #1B2A38;
+  --ib-text-muted: #5A6B7B;
+  --ib-border: #D7E2EC;
+  --ib-surface: #FFFFFF;
+
+  --ib-font-display: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --ib-font-body: "Inter", "Segoe UI", sans-serif;
+
+  --ib-radius: 8px;
+  --ib-shadow-sm: 0 1px 2px rgba(10, 46, 77, 0.08);
+  --ib-shadow-md: 0 4px 14px rgba(10, 46, 77, 0.10);
+}
+
+/* --- Base --- */
+body {
+  background-color: var(--ib-primary-50);
+  color: var(--ib-text);
+  font-family: var(--ib-font-body);
+}
+
+h1, h2, h3, h4, h5, h6,
+.ib-heading {
+  font-family: var(--ib-font-display);
+  color: var(--ib-primary-900);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--ib-primary-600);
+}
+a:hover {
+  color: var(--ib-primary-800);
+}
+
+/* =========================================================
+   Layout: barra superior institucional + sidebar
+   ========================================================= */
+
+.ib-topbar {
+  background: linear-gradient(90deg, var(--ib-primary-900) 0%, var(--ib-primary-700) 100%);
+  border-bottom: 3px solid var(--ib-accent-gold);
+  box-shadow: var(--ib-shadow-md);
+}
+
+.ib-topbar .navbar-brand {
+  font-family: var(--ib-font-display);
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ib-topbar .navbar-brand .ib-brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--ib-accent-gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ib-primary-900);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.ib-shell {
+  display: flex;
+  min-height: calc(100vh - 56px);
+}
+
+.ib-sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  background: var(--ib-primary-800);
+  padding: 1.25rem 0.75rem;
+}
+
+.ib-sidebar .ib-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--ib-radius);
+  color: #CDE0EE;
+  font-size: 0.92rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.ib-sidebar .ib-nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.ib-sidebar .ib-nav-link.active {
+  background: rgba(255, 255, 255, 0.10);
+  color: #FFFFFF;
+  border-left-color: var(--ib-accent-gold);
+  font-weight: 600;
+}
+
+.ib-sidebar .ib-nav-section {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: #8FAEC4;
+  margin: 1rem 0.85rem 0.4rem;
+}
+
+.ib-main {
+  flex: 1;
+  padding: 1.75rem 2rem 3rem;
+}
+
+/* =========================================================
+   Encabezado de página (tipo carátula de documento)
+   ========================================================= */
+
+.ib-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ib-border);
+}
+
+.ib-page-header .ib-eyebrow {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.10em;
+  color: var(--ib-primary-500);
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.ib-page-header h1 {
+  font-size: 1.6rem;
+  margin: 0;
+}
+
+.ib-page-header p.ib-subtitle {
+  color: var(--ib-text-muted);
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+}
+
+/* =========================================================
+   Tarjetas / contenedores
+   ========================================================= */
+
+.ib-card {
+  background: var(--ib-surface);
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius);
+  box-shadow: var(--ib-shadow-sm);
+}
+
+.ib-card .ib-card-header {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--ib-border);
+  background: var(--ib-primary-50);
+  border-top-left-radius: var(--ib-radius);
+  border-top-right-radius: var(--ib-radius);
+  font-weight: 600;
+  color: var(--ib-primary-900);
+}
+
+.ib-card .ib-card-body {
+  padding: 1.25rem;
+}
+
+/* =========================================================
+   Tablas
+   ========================================================= */
+
+.ib-table-wrap {
+  background: var(--ib-surface);
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius);
+  overflow: hidden;
+  box-shadow: var(--ib-shadow-sm);
+}
+
+table.ib-table {
+  margin-bottom: 0;
+  width: 100%;
+}
+
+table.ib-table thead th {
+  background: var(--ib-primary-900);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  border: none;
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+table.ib-table tbody td {
+  padding: 0.7rem 1rem;
+  vertical-align: middle;
+  border-top: 1px solid var(--ib-border);
+  font-size: 0.92rem;
+}
+
+table.ib-table tbody tr:hover {
+  background-color: var(--ib-primary-100);
+}
+
+table.ib-table tbody tr:nth-child(even) {
+  background-color: #FBFDFE;
+}
+table.ib-table tbody tr:nth-child(even):hover {
+  background-color: var(--ib-primary-100);
+}
+
+.ib-table .text-end {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   Badges de estado
+   ========================================================= */
+
+.ib-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ib-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ib-badge--success { background: var(--ib-success-bg); color: var(--ib-success); }
+.ib-badge--warning  { background: var(--ib-warning-bg); color: var(--ib-warning); }
+.ib-badge--danger   { background: var(--ib-danger-bg);  color: var(--ib-danger); }
+.ib-badge--info     { background: var(--ib-info-bg);    color: var(--ib-info); }
+.ib-badge--neutral  { background: var(--ib-neutral-bg); color: var(--ib-neutral); }
+
+/* =========================================================
+   Botones
+   ========================================================= */
+
+.btn-ib-primary {
+  background-color: var(--ib-primary-700);
+  border-color: var(--ib-primary-700);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: var(--ib-radius);
+  padding: 0.5rem 1.1rem;
+}
+.btn-ib-primary:hover {
+  background-color: var(--ib-primary-800);
+  border-color: var(--ib-primary-800);
+  color: #FFFFFF;
+}
+
+.btn-ib-outline {
+  background: transparent;
+  border: 1px solid var(--ib-primary-600);
+  color: var(--ib-primary-700);
+  font-weight: 600;
+  border-radius: var(--ib-radius);
+  padding: 0.5rem 1.1rem;
+}
+.btn-ib-outline:hover {
+  background: var(--ib-primary-100);
+  color: var(--ib-primary-800);
+}
+
+.btn-ib-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ib-text-muted);
+  border-radius: var(--ib-radius);
+  padding: 0.45rem 0.8rem;
+}
+.btn-ib-ghost:hover {
+  background: var(--ib-neutral-bg);
+  color: var(--ib-text);
+}
+
+.btn-ib-danger {
+  background: transparent;
+  border: 1px solid var(--ib-danger);
+  color: var(--ib-danger);
+  border-radius: var(--ib-radius);
+  padding: 0.45rem 0.8rem;
+  font-weight: 600;
+}
+.btn-ib-danger:hover {
+  background: var(--ib-danger-bg);
+}
+
+.btn-ib-sm { font-size: 0.82rem; padding: 0.32rem 0.7rem; }
+
+/* =========================================================
+   Formularios
+   ========================================================= */
+
+.ib-form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ib-primary-900);
+  margin-bottom: 0.3rem;
+}
+
+.form-control, .form-select {
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.92rem;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--ib-primary-500);
+  box-shadow: 0 0 0 3px rgba(37, 117, 168, 0.18);
+}
+
+.text-danger {
+  font-size: 0.8rem;
+}
+
+/* =========================================================
+   Totales / resumen de factura
+   ========================================================= */
+
+.ib-summary {
+  background: var(--ib-primary-50);
+  border: 1px solid var(--ib-border);
+  border-radius: var(--ib-radius);
+  padding: 1rem 1.25rem;
+}
+
+.ib-summary .ib-summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  font-size: 0.92rem;
+  color: var(--ib-text-muted);
+}
+
+.ib-summary .ib-summary-row.ib-summary-total {
+  border-top: 1px solid var(--ib-border);
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ib-primary-900);
+}
+
+/* =========================================================
+   Estado vacío
+   ========================================================= */
+
+.ib-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--ib-text-muted);
+}
+.ib-empty-state .ib-empty-icon {
+  font-size: 2.2rem;
+  color: var(--ib-primary-300, var(--ib-primary-500));
+  margin-bottom: 0.75rem;
+}
+
+/* =========================================================
+   Utilidades
+   ========================================================= */
+
+.ib-divider {
+  border-top: 1px solid var(--ib-border);
+  margin: 1.25rem 0;
+}
+
+.ib-text-eyebrow {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--ib-primary-500);
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .ib-sidebar { display: none; }
+  .ib-main { padding: 1.25rem 1rem 2rem; }
+}

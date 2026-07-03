@@ -1,0 +1,57 @@
+﻿@using Microsoft.AspNetCore.Mvc.ModelBinding
+
+@inject IModelMetadataProvider _ModelMetadataProvider
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CommerceBilling</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/institutional-theme.css" />
+</head>
+<body>
+
+    <header class="ib-topbar navbar navbar-expand-sm navbar-dark py-2">
+        <div class="container-fluid px-3">
+            <a class="navbar-brand" asp-area="" asp-page="/Index">
+                <span class="ib-brand-mark">CB</span>
+                CommerceBilling
+            </a>
+            <span class="text-white-50 small d-none d-md-inline">Sistema de Facturación Institucional</span>
+        </div>
+    </header>
+
+    <div class="ib-shell">
+        <nav class="ib-sidebar">
+            <div class="ib-nav-section">Operación</div>
+            <a class="ib-nav-link @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Clientes") == true ? "active" : "")"
+               asp-page="/Clientes/Index">
+                Clientes
+            </a>
+            <a class="ib-nav-link @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Facturas") == true ? "active" : "")"
+               asp-page="/Facturas/Index">
+                Facturas
+            </a>
+            <a class="ib-nav-link @(ViewContext.RouteData.Values["page"]?.ToString()?.StartsWith("/Productos") == true ? "active" : "")"
+               asp-page="/Productos/Index">
+                Productos
+            </a>
+        </nav>
+
+        <main class="ib-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,91 @@
+@page "{id:int}"
+@model CommerceBilling.Pages.Productos.EditarModel
+
+@{
+    ViewData["Title"] = "Editar Producto";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Catálogo</div>
+        <h1>Editar Producto</h1>
+        <p class="ib-subtitle">Actualiza la información del producto @Model.Producto.Codigo.</p>
+    </div>
+    <a asp-page="/Productos/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+<div class="ib-card" style="max-width: 640px;">
+    <div class="ib-card-body">
+        <form method="post">
+            <input type="hidden" asp-for="Producto.Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Producto.Codigo" class="ib-form-label"></label>
+                <input asp-for="Producto.Codigo" class="form-control" />
+                <span asp-validation-for="Producto.Codigo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Producto.Descripcion" class="ib-form-label"></label>
+                <input asp-for="Producto.Descripcion" class="form-control" />
+                <span asp-validation-for="Producto.Descripcion" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Producto.PrecioUnitario" class="ib-form-label"></label>
+                    <input asp-for="Producto.PrecioUnitario"
+                           id="precio"
+                           type="number"
+                           step="0.01"
+                           class="form-control"
+                           oninput="calcularIVA()" />
+                    <span asp-validation-for="Producto.PrecioUnitario" class="text-danger"></span>
+                </div>
+                <div class="col-sm-6 mb-3">
+                    <label asp-for="Producto.StockDisponible" class="ib-form-label"></label>
+                    <input asp-for="Producto.StockDisponible"
+                           id="stock"
+                           type="number"
+                           class="form-control"
+                           oninput="calcularIVA()" />
+                    <span asp-validation-for="Producto.StockDisponible" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Producto.Iva" class="ib-form-label">IVA (19%)</label>
+                <input asp-for="Producto.Iva"
+                       id="iva"
+                       type="number"
+                       class="form-control"
+                       readonly />
+            </div>
+
+            <button type="submit" class="btn btn-ib-primary">Guardar Cambios</button>
+            <a asp-page="/Productos/Index" class="btn btn-ib-ghost">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function calcularIVA() {
+            const precio = document.getElementById("precio");
+            const stock = document.getElementById("stock");
+            const iva = document.getElementById("iva");
+
+            let precioUnitario = parseFloat(precio.value) || 0;
+            let stockDisponible = parseInt(stock.value) || 0;
+
+            let valorIVA = precioUnitario * 0.19 * stockDisponible;
+
+            iva.value = valorIVA.toFixed(2);
+        }
+
+        window.onload = calcularIVA;
+    </script>
+}

@@ -1,0 +1,328 @@
+@page
+@model CommerceBilling.Pages.Facturas.CrearModel
+
+@{
+    ViewData["Title"] = "Nueva Factura";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Facturación</div>
+        <h1>Nueva Factura</h1>
+        <p class="ib-subtitle">Selecciona el cliente y agrega los productos a facturar.</p>
+    </div>
+    <a asp-page="/Facturas/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+<form method="post" id="form-factura">
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="ib-card mb-3">
+                <div class="ib-card-header">Datos del cliente</div>
+                <div class="ib-card-body">
+                    <label asp-for="Factura.ClienteId" class="ib-form-label">Cliente</label>
+                    <select id="select-cliente" name="Factura.ClienteId" class="form-select">
+                        <option value="">-- Selecciona un cliente --</option>
+                    </select>
+                    <div id="alerta-cliente" class="alert alert-warning d-none mt-2 py-2 px-3 mb-0" role="alert"></div>
+                    <span asp-validation-for="Factura.ClienteId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="ib-card">
+                <div class="ib-card-header d-flex justify-content-between align-items-center">
+                    <span>Productos</span>
+                    <button type="button" id="btn-agregar-linea" class="btn btn-ib-outline btn-ib-sm">+ Agregar producto</button>
+                </div>
+                <div class="ib-card-body">
+                    <div class="ib-table-wrap">
+                        <table class="table ib-table mb-0" id="tabla-lineas">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%">Producto</th>
+                                    <th style="width: 10%">Cantidad</th>
+                                    <th style="width: 15%">Precio Unit.</th>
+                                    <th style="width: 15%">Stock</th>
+                                    <th style="width: 20%" class="text-end">Subtotal</th>
+                                    <th style="width: 5%"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-lineas"></tbody>
+                        </table>
+                    </div>
+                    <span asp-validation-for="Factura.Lineas" class="text-danger d-block mt-2"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ib-summary mb-3">
+                <div class="ib-text-eyebrow mb-2">Resumen</div>
+                <div class="ib-summary-row">
+                    <span>Subtotal</span>
+                    <span id="resumen-subtotal">@(0m.ToString("C2"))</span>
+                </div>
+                <div class="ib-summary-row">
+                    <span>IVA</span>
+                    <span id="resumen-iva">@(0m.ToString("C2"))</span>
+                </div>
+                <div class="ib-summary-row ib-summary-total">
+                    <span>Total</span>
+                    <span id="resumen-total">@(0m.ToString("C2"))</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-ib-primary w-100">Guardar Factura</button>
+            <a asp-page="/Facturas/Index" class="btn btn-ib-ghost w-100 mt-2">Cancelar</a>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <!-- SweetAlert2: si ya la cargas en _Layout.cshtml, elimina esta línea para no duplicarla -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        const productosDisponibles = @Html.Raw(Model.ProductosJson);
+        const clientesDisponibles = @Html.Raw(Model.ClientesJson);
+        console.log("Productos cargados:", productosDisponibles);
+        console.log("Clientes cargados:", clientesDisponibles);
+
+        // ClientStatus: Activo = 1, Inactivo = 2, BloqueadoPorMora = 3
+        const CLIENTE_ACTIVO = 1;
+
+        let contadorLinea = 0;
+        let clienteBloqueado = false;
+
+        function formatearMoneda(valor) {
+        return new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP'
+        }).format(valor);
+        }
+
+        function crearOpcionesCliente() {
+        const selectEl = document.getElementById('select-cliente');
+        selectEl.innerHTML = '<option value="">-- Selecciona un cliente --</option>';
+
+        clientesDisponibles.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.nombreRazonSocial} (${c.nit})`;
+        opt.dataset.estado = c.estado;
+        opt.dataset.estadoTexto = c.estadoTexto;
+        selectEl.appendChild(opt);
+        });
+        }
+
+        function validarCliente() {
+        const select = document.getElementById('select-cliente');
+        const opt = select.options[select.selectedIndex];
+        const alerta = document.getElementById('alerta-cliente');
+
+        // Sin cliente seleccionado: no mostramos alerta de estado,
+        // el mensaje de "campo requerido" ya lo cubre la validación de submit.
+        if (!opt || !opt.value) {
+        alerta.classList.add('d-none');
+        clienteBloqueado = false;
+        actualizarEstadoBoton();
+        return;
+        }
+
+        const estado = parseInt(opt.dataset.estado);
+
+        if (estado !== CLIENTE_ACTIVO) {
+        const motivo = opt.dataset.estadoTexto === 'BloqueadoPorMora'
+        ? 'Bloqueado por Mora'
+        : 'Inactivo';
+
+        alerta.textContent = `Este cliente está en estado "${motivo}" y no puede facturarse.`;
+        alerta.classList.remove('d-none');
+        clienteBloqueado = true;
+        } else {
+        alerta.classList.add('d-none');
+        clienteBloqueado = false;
+        }
+
+        actualizarEstadoBoton();
+        }
+
+        function actualizarEstadoBoton() {
+        const stockInvalido = document.querySelector('.is-invalid') !== null;
+        document.querySelector(".btn-ib-primary").disabled = clienteBloqueado || stockInvalido;
+        }
+
+        function crearOpcionesProducto(selectEl) {
+        selectEl.innerHTML = '<option value="">-- Selecciona --</option>';
+
+        productosDisponibles.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.codigo} - ${p.descripcion}`;
+        opt.dataset.precio = p.precioUnitario;
+        opt.dataset.iva = p.iva;
+        opt.dataset.stock = p.stockDisponible;
+        selectEl.appendChild(opt);
+        });
+        }
+
+        function agregarLinea() {
+        const index = contadorLinea++;
+        const tbody = document.getElementById('tbody-lineas');
+        const tr = document.createElement('tr');
+
+        tr.dataset.index = index;
+
+        tr.innerHTML = `
+        <td>
+        <select class="form-select form-select-sm select-producto"
+        name="Factura.Lineas[${index}].ProductoId">
+        </select>
+        </td>
+        <td>
+        <input type="number"
+        min="1"
+        value="1"
+        class="form-control form-control-sm input-cantidad"
+        name="Factura.Lineas[${index}].Cantidad" />
+        <div class="text-danger small error-cantidad"></div>
+        </td>
+        <td class="celda-precio">—</td>
+        <td class="celda-stock">—</td>
+        <td class="text-end celda-subtotal">—</td>
+        <td class="text-end">
+        <button type="button" class="btn btn-ib-ghost btn-ib-sm btn-quitar-linea">&times;</button>
+        </td>
+        `;
+
+        tbody.appendChild(tr);
+
+        const select = tr.querySelector('.select-producto');
+        const cantidadInput = tr.querySelector('.input-cantidad');
+
+        crearOpcionesProducto(select);
+
+        select.addEventListener('change', recalcular);
+        cantidadInput.addEventListener('input', recalcular);
+
+        tr.querySelector('.btn-quitar-linea').addEventListener('click', () => {
+        tr.remove();
+        recalcular();
+        });
+
+        recalcular();
+        }
+
+        function recalcular() {
+        const IVA = 0.19;
+
+        let subtotal = 0;
+        let totalIva = 0;
+
+        document.querySelectorAll('#tbody-lineas tr').forEach(tr => {
+        const select = tr.querySelector('.select-producto');
+        const cantidadInput = tr.querySelector('.input-cantidad');
+        const opt = select.options[select.selectedIndex];
+        const celdaStock = tr.querySelector('.celda-stock');
+        const errorCantidad = tr.querySelector('.error-cantidad');
+
+        if (!opt || !opt.dataset.precio) {
+        return;
+        }
+
+        if (errorCantidad) {
+        errorCantidad.textContent = '';
+        }
+
+        const precio = parseFloat(opt.dataset.precio);
+        const stock = parseInt(opt.dataset.stock);
+        const cantidad = parseInt(cantidadInput.value) || 0;
+
+        const lineaSubtotal = precio * cantidad;
+        const lineaIva = lineaSubtotal * IVA;
+
+        tr.querySelector('.celda-precio').textContent = formatearMoneda(precio);
+        tr.querySelector('.celda-subtotal').textContent = formatearMoneda(lineaSubtotal);
+
+        if (stock <= 0) {
+        celdaStock.innerHTML = `<span class="badge bg-danger">Sin stock</span>`;
+        cantidadInput.classList.add("is-invalid");
+        if (errorCantidad) errorCantidad.textContent = 'Producto sin stock disponible.';
+        } else if (cantidad > stock) {
+        celdaStock.innerHTML = `<span class="badge bg-danger">Insuficiente (${stock})</span>`;
+        cantidadInput.classList.add("is-invalid");
+        if (errorCantidad) errorCantidad.textContent = `Solo hay ${stock} unidades disponibles.`;
+        } else if (stock <= 5) {
+        celdaStock.innerHTML = `<span class="badge bg-warning text-dark">Bajo (${stock})</span>`;
+        cantidadInput.classList.remove("is-invalid");
+        } else {
+        celdaStock.innerHTML = `<span class="badge bg-success">OK (${stock})</span>`;
+        cantidadInput.classList.remove("is-invalid");
+        }
+
+        subtotal += lineaSubtotal;
+        totalIva += lineaIva;
+        });
+
+        document.getElementById('resumen-subtotal').textContent = formatearMoneda(subtotal);
+        document.getElementById('resumen-iva').textContent = formatearMoneda(totalIva);
+        document.getElementById('resumen-total').textContent = formatearMoneda(subtotal + totalIva);
+
+        actualizarEstadoBoton();
+        }
+
+        function mostrarErrores(errores) {
+        Swal.fire({
+        icon: 'error',
+        title: 'Revisa el formulario',
+        html: errores.map(e => `• ${e}`).join('<br>'),
+        confirmButtonText: 'Entendido'
+        });
+        }
+
+        document.getElementById('btn-agregar-linea').addEventListener('click', agregarLinea);
+
+        crearOpcionesCliente();
+        document.getElementById('select-cliente').addEventListener('change', validarCliente);
+
+        agregarLinea();
+
+        document.getElementById("form-factura").addEventListener("submit", function (e) {
+        const errores = [];
+
+        const cliente = document.querySelector("[name='Factura.ClienteId']").value;
+        if (!cliente) {
+        errores.push("Debe seleccionar un cliente.");
+        } else if (clienteBloqueado) {
+        errores.push("El cliente seleccionado está Inactivo o Bloqueado por Mora.");
+        }
+
+        const filas = document.querySelectorAll("#tbody-lineas tr");
+        if (filas.length === 0) {
+        errores.push("Debe agregar al menos un producto.");
+        }
+
+        filas.forEach((tr, index) => {
+        const producto = tr.querySelector(".select-producto").value;
+        const cantidad = tr.querySelector(".input-cantidad").value;
+
+        if (!producto) {
+        errores.push(`Línea ${index + 1}: debe seleccionar un producto.`);
+        }
+        if (!cantidad || parseInt(cantidad) <= 0) {
+        errores.push(`Línea ${index + 1}: cantidad inválida.`);
+        }
+        });
+
+        if (errores.length > 0) {
+        e.preventDefault();
+        mostrarErrores(errores);
+        }
+        // Si no hay errores de validación en cliente, el formulario continúa
+        // su POST normal hacia el servidor. El SweetAlert de éxito se dispara
+        // en la página a la que redirige el servidor (ver nota abajo).
+        });
+    </script>
+}

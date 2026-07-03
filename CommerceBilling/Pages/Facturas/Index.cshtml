@@ -1,0 +1,73 @@
+@page
+@model CommerceBilling.Pages.Facturas.IndexModel
+
+@{
+    ViewData["Title"] = "Facturas";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Facturación</div>
+        <h1>Listado de Facturas</h1>
+        <p class="ib-subtitle">Consulta y administra las facturas emitidas a tus clientes.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Facturas/Crear" class="btn btn-ib-primary">+ Nueva Factura</a>
+        <a asp-page="/Facturas/Historial" class="btn btn-ib-outline">Historial de Facturación</a>
+    </div>
+</div>
+
+@if (!Model.Facturas.Any())
+{
+    <div class="ib-card">
+        <div class="ib-empty-state">
+            <div class="ib-empty-icon">&#128196;</div>
+            <h5 class="ib-heading">Aún no hay facturas registradas</h5>
+            <p class="mb-3">Crea tu primera factura para comenzar a llevar el control de tu facturación.</p>
+            <a asp-page="/Facturas/Crear" class="btn btn-ib-primary">Crear Factura</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="ib-table-wrap">
+        <table class="table ib-table mb-0">
+            <thead>
+                <tr>
+                    <th>N° Factura</th>
+                    <th>Fecha de Emisión</th>
+                    <th>Cliente</th>
+                    <th class="text-end">Total</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var factura in Model.Facturas)
+                {
+                    <tr>
+                        <td>#@factura.Id.ToString("D5")</td>
+                        <td>@factura.FechaEmision.ToString("dd/MM/yyyy")</td>
+                        <td>@factura.Cliente</td>
+                        <td class="text-end">@factura.TotalGeneral.ToString("C2")</td>
+                        <td>
+                            @{
+                                var estadoTexto = factura.Estado?.ToString() ?? "Desconocido";
+                                var badgeClass = estadoTexto.ToLower() switch
+                                {
+                                    "activa" => "ib-badge--success",
+                                    "anulada" => "ib-badge--danger",
+                                    _ => "ib-badge--neutral"
+                                };
+                            }
+                            <span class="ib-badge @badgeClass">@estadoTexto</span>
+                        </td>
+                        <td class="text-end">
+                            <a asp-page="/Facturas/Detalles" asp-route-id="@factura.Id" class="btn btn-ib-outline btn-ib-sm">Ver detalle</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

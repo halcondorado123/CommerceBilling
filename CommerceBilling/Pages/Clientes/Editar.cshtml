@@ -1,0 +1,71 @@
+@page "{id:int}"
+@model CommerceBilling.Pages.Clientes.EditarModel
+
+@{
+    ViewData["Title"] = "Editar Cliente";
+}
+
+<div class="ib-page-header">
+    <div>
+        <div class="ib-eyebrow">Operación / Clientes</div>
+        <h1>Editar Cliente</h1>
+        <p class="ib-subtitle">Actualiza la información de @Model.Cliente.NombreRazonSocial.</p>
+    </div>
+    <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">&larr; Volver al listado</a>
+</div>
+
+<div class="ib-card" style="max-width: 640px;">
+    <div class="ib-card-body">
+        <form method="post">
+            <input type="hidden" asp-for="Cliente.Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.NombreRazonSocial" class="ib-form-label"></label>
+                <input asp-for="Cliente.NombreRazonSocial" class="form-control" />
+                <span asp-validation-for="Cliente.NombreRazonSocial" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.Nit" class="ib-form-label"></label>
+                <input asp-for="Cliente.Nit" class="form-control" readonly/>
+                <span asp-validation-for="Cliente.Nit" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.CorreoElectronico" class="ib-form-label"></label>
+                <input asp-for="Cliente.CorreoElectronico" class="form-control" />
+                <span asp-validation-for="Cliente.CorreoElectronico" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cliente.Direccion" class="ib-form-label"></label>
+                <input asp-for="Cliente.Direccion" class="form-control" />
+                <span asp-validation-for="Cliente.Direccion" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Cliente.Telefono" class="ib-form-label"></label>
+                <input asp-for="Cliente.Telefono" class="form-control" />
+                <span asp-validation-for="Cliente.Telefono" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Cliente.Estado" class="ib-form-label"></label>
+                <select asp-for="Cliente.Estado" class="form-select">
+                    <option value="Activo">Activo</option>
+                    <option value="Inactivo">Inactivo</option>
+                    <option value="BloqueadoPorMora">Bloqueado por Mora</option>
+                </select>
+                <span asp-validation-for="Cliente.Estado" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-ib-primary">Guardar Cambios</button>
+            <a asp-page="/Clientes/Index" class="btn btn-ib-ghost">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
