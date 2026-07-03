@@ -34,7 +34,6 @@ namespace CommerceBilling.Application.Implementations
             if (cliente.Estado != ClientStatus.Activo)
                 throw new Exception("Cliente no disponible para facturación.");
 
-            // Traer y validar todos los productos primero
             var productosFacturar = new List<(Producto producto, int cantidad)>();
 
             foreach (var item in dto.Lineas)
